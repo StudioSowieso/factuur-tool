@@ -3,12 +3,14 @@ import QRCode from "qrcode";
 import { createElement, type ReactElement } from "react";
 import { normalizeIban } from "../iban";
 import { calcTotals, parseEuro } from "../money";
+import type { QuoteValues } from "../quote-schema";
 import type { InvoiceValues } from "../schema";
 import {
   type InvoiceData,
   InvoiceDocument,
   registerFonts,
 } from "./InvoiceDocument";
+import { type QuoteData, QuoteDocument } from "./QuoteDocument";
 
 /** yyyy-mm-dd -> dd/mm/yyyy */
 export function formatDate(iso: string): string {
@@ -95,4 +97,45 @@ export function pdfFileName(values: InvoiceValues): string {
       .replace(/[^\p{L}\p{N}]+/gu, "-")
       .replace(/^-+|-+$/g, "");
   return `Factuur-${safe(values.customer.company)}_${safe(values.invoice.number)}.pdf`;
+}
+
+export function toQuoteData(values: QuoteValues, origin: string): QuoteData {
+  const lines = values.lines.map((l) => ({
+    description: l.description,
+    detail: l.detail.trim(),
+    cents: parseEuro(l.amount) ?? 0,
+  }));
+  return {
+    sender: values.sender,
+    customer: values.customer,
+    date: formatDate(values.quote.date),
+    mode: values.quote.mode,
+    intro: values.quote.intro,
+    footnote: values.quote.footnote.trim(),
+    closing: values.quote.closing.trim(),
+    lines,
+    totalCents: lines.reduce((sum, l) => sum + l.cents, 0),
+    logoSrc: `${origin}/logo-sowieso.png`,
+  };
+}
+
+export async function renderQuotePdf(
+  values: QuoteValues,
+  origin: string,
+): Promise<Blob> {
+  registerFonts(origin);
+  return pdf(
+    createElement(QuoteDocument, {
+      data: toQuoteData(values, origin),
+    }) as unknown as ReactElement<DocumentProps>,
+  ).toBlob();
+}
+
+export function quoteFileName(values: QuoteValues): string {
+  const safe = (v: string) =>
+    v
+      .normalize("NFKD")
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-+|-+$/g, "");
+  return `Offerte-${safe(values.customer.company)}_${values.quote.date}.pdf`;
 }

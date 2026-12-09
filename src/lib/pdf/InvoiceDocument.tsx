@@ -16,15 +16,15 @@ import { formatIban } from "../iban";
 import { formatEuro, VAT_LABELS, type VatRate } from "../money";
 
 /* Huisstijl uit de voorbeeldfactuur */
-const MINT = "#88d29f";
-const NAVY = "#1a4063";
+export const MINT = "#88d29f";
+export const NAVY = "#1a4063";
 const YELLOW = "#e6c02e";
 const INK = "#000000";
 /** Donkerder variant van het mintgroen, zodat de afzendergegevens leesbaar blijven. */
-const MINT_TEXT = "#2c7d4b";
+export const MINT_TEXT = "#2c7d4b";
 const MINT_SOFT = "#e6f5eb";
-const NAVY_SOFT = "#4a6580";
-const LINE = "#d5e3da";
+export const NAVY_SOFT = "#4a6580";
+export const LINE = "#d5e3da";
 
 export type InvoiceData = {
   sender: {
@@ -70,15 +70,15 @@ export function registerFonts(baseUrl = "") {
 }
 
 // A4 in punten
-const W = 595.28;
-const H = 841.89;
+export const W = 595.28;
+export const H = 841.89;
 // De witte kaart, zoals op het voorbeeld
-const CARD = { x: 59, y: 42, w: 477, h: 760 };
-const PAD = 34;
+export const CARD = { x: 59, y: 42, w: 477, h: 760 };
+export const PAD = 34;
 // Ruimte onderaan de kaart voor de vaste voettekst (altijd op dezelfde plek).
 const FOOTER_H = 52;
 
-const s = StyleSheet.create({
+export const s = StyleSheet.create({
   page: {
     fontFamily: "Outfit",
     fontSize: 9,
@@ -210,7 +210,7 @@ const s = StyleSheet.create({
   footerName: { fontWeight: 700 },
 });
 
-function Background() {
+export function Background() {
   return (
     <Svg style={s.bg} viewBox={`0 0 ${W} ${H}`} fixed>
       <Rect x={0} y={0} width={W} height={H} fill={MINT} />
@@ -247,7 +247,7 @@ function Background() {
 }
 
 /** Het originele logo (PNG met transparantie, uit de voorbeeldfactuur). */
-function Logo({ src }: { src: string }) {
+export function Logo({ src }: { src: string }) {
   // 980 x 759 px
   return <Image src={src} style={{ width: 64, height: 49.6 }} />;
 }

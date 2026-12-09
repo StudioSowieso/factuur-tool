@@ -1,4 +1,5 @@
 import { InvoiceAppLoader } from "@/components/InvoiceAppLoader";
+import { SiteNav } from "@/components/SiteNav";
 import { Stripes } from "@/components/Stripes";
 
 export default function Home() {
@@ -6,6 +7,7 @@ export default function Home() {
     <>
       <Stripes />
       <main>
+        <SiteNav current="factuur" />
         <InvoiceAppLoader />
       </main>
     </>

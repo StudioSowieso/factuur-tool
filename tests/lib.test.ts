@@ -84,3 +84,17 @@ describe("payment-link", () => {
     expect(decodePayment("")).toBeNull();
   });
 });
+
+describe("offerte", () => {
+  it("accepteert een offerte met bedragen en weigert een leeg bedrag", async () => {
+    const { defaultQuoteValues, quoteSchema } = await import(
+      "../src/lib/quote-schema"
+    );
+    const v = defaultQuoteValues("2026-12-09");
+    v.customer.company = "SAM";
+    v.lines = [{ description: "Menu aanpassen", detail: "", amount: "25" }];
+    expect(quoteSchema.safeParse(v).success).toBe(true);
+    v.lines[0].amount = "";
+    expect(quoteSchema.safeParse(v).success).toBe(false);
+  });
+});

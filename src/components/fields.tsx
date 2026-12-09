@@ -110,3 +110,37 @@ export const buttonStyles = {
   secondary: `${btnBase} border-2 border-navy bg-white text-navy hover:bg-mint-soft`,
   ghost: `${btnBase} text-navy underline-offset-4 hover:underline`,
 };
+
+type TextAreaProps = ComponentProps<"textarea"> & {
+  label: string;
+  hint?: string;
+  wrapperClassName?: string;
+};
+
+export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaProps>(
+  function TextAreaField(
+    { label, hint, wrapperClassName = "", className = "", ...props },
+    ref,
+  ) {
+    const id = useId();
+    return (
+      <div className={`flex flex-col gap-1 ${wrapperClassName}`}>
+        <label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </label>
+        <textarea
+          id={id}
+          ref={ref}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          className={`${inputBase} min-h-24 ${className}`}
+          {...props}
+        />
+        {hint ? (
+          <p id={`${id}-hint`} className="text-sm text-navy-soft">
+            {hint}
+          </p>
+        ) : null}
+      </div>
+    );
+  },
+);
