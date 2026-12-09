@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Factuurtool Studio Sowieso
 
-## Getting Started
+Maak een factuur, download hem als PDF en bewaar hem zelf. **Er wordt niets opgeslagen**: geen database, geen account.
 
-First, run the development server:
+## Wat het doet
+
+- Formulier met klant, factuurnummer, regels en btw (21%, 9%, 0% of verlegd). Bedragen worden exact in centen berekend.
+- Live voorbeeld van de PDF in de huisstijl van Studio Sowieso.
+- **Betaal-QR** op de factuur (SEPA / EPC069-12). De Rabo-app en andere bankapps vullen IBAN, bedrag en kenmerk zelf in.
+- **Betaalpagina** per factuur (`/betaal#…`) met QR en kopieerknoppen. Alle gegevens zitten in de link zelf, achter de `#`, dus er gaat niets naar een server.
+- "Concept bewaren" slaat de ingevulde factuur op als `.json`-bestand op je eigen computer, "Concept openen" laadt hem weer.
+
+## Lokaal draaien
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm test         # unit tests (bedragen, IBAN, QR, betaallink)
+npm run lint     # Biome
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Aanpassen
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Standaard afzendergegevens: `src/lib/schema.ts` (`defaultValues`).
+- Opmaak van de PDF: `src/lib/pdf/InvoiceDocument.tsx`.
+- Lettertype: Outfit (SIL OFL), via `@fontsource/outfit`. `scripts/copy-fonts.mjs` kopieert het bij dev en build naar `public/fonts`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Stack
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js, TypeScript, Tailwind CSS, React Hook Form + Zod, `@react-pdf/renderer`, `qrcode`, Biome, Vitest, Vercel.
