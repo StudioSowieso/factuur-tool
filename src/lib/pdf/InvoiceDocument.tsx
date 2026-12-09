@@ -75,6 +75,8 @@ const H = 841.89;
 // De witte kaart, zoals op het voorbeeld
 const CARD = { x: 59, y: 42, w: 477, h: 760 };
 const PAD = 34;
+// Ruimte onderaan de kaart voor de vaste voettekst (altijd op dezelfde plek).
+const FOOTER_H = 52;
 
 const s = StyleSheet.create({
   page: {
@@ -82,7 +84,7 @@ const s = StyleSheet.create({
     fontSize: 9,
     color: INK,
     paddingTop: CARD.y + PAD,
-    paddingBottom: H - (CARD.y + CARD.h) + PAD - 4,
+    paddingBottom: H - (CARD.y + CARD.h) + PAD - 4 + FOOTER_H,
     paddingLeft: CARD.x + PAD,
     paddingRight: W - (CARD.x + CARD.w) + PAD,
     lineHeight: 1.35,
@@ -190,7 +192,13 @@ const s = StyleSheet.create({
   dueAmount: { fontWeight: 700, color: "#ffffff", lineHeight: 1.15 },
   dueDate: { fontSize: 7.5, color: "#cfe9d8", marginTop: 2 },
   vatNote: { fontSize: 7.5, color: NAVY_SOFT, marginTop: 5 },
-  small: { fontSize: 8, textAlign: "center", marginTop: 10 },
+  bottomFixed: {
+    position: "absolute",
+    left: CARD.x + PAD,
+    right: W - (CARD.x + CARD.w) + PAD,
+    bottom: H - (CARD.y + CARD.h) + 22,
+  },
+  small: { fontSize: 8, textAlign: "center" },
   footer: {
     marginTop: 10,
     fontSize: 8,
@@ -357,7 +365,8 @@ export function InvoiceDocument({ data }: { data: InvoiceData }) {
               ) : null}
             </View>
           </View>
-
+        </View>
+        <View fixed style={s.bottomFixed}>
           <Text style={s.small}>
             Gelieve de betaling binnen {data.termDays} dagen te voldoen op
             rekening {formatIban(sender.iban)}
