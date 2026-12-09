@@ -22,6 +22,9 @@ const YELLOW = "#e6c02e";
 const INK = "#000000";
 /** Donkerder variant van het mintgroen, zodat de afzendergegevens leesbaar blijven. */
 const MINT_TEXT = "#2c7d4b";
+const MINT_SOFT = "#e6f5eb";
+const NAVY_SOFT = "#4a6580";
+const LINE = "#d5e3da";
 
 export type InvoiceData = {
   sender: {
@@ -130,18 +133,63 @@ const s = StyleSheet.create({
     borderRightWidth: 1,
     borderRightColor: INK,
   },
-  totalRow: { flexDirection: "row", justifyContent: "flex-end" },
-  totalLabel: {
-    flexGrow: 1,
-    textAlign: "right",
-    paddingVertical: 6.5,
-    paddingRight: 14,
-    fontSize: 9.5,
+  bottomRow: {
+    flexDirection: "row",
+    gap: 16,
+    marginTop: 16,
+    alignItems: "stretch",
   },
-  payBox: { marginTop: 4, flexDirection: "row", gap: 16, alignItems: "center" },
-  qr: { width: 78, height: 78 },
-  payText: { flexGrow: 1, flexShrink: 1, fontSize: 8.5 },
-  payTitle: { fontWeight: 700, fontSize: 10, marginBottom: 3 },
+  payCard: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    backgroundColor: MINT_SOFT,
+    borderRadius: 14,
+    padding: 14,
+    flexDirection: "row",
+    gap: 12,
+    alignItems: "center",
+  },
+  qrBox: {
+    flexShrink: 0,
+    width: 74,
+    height: 74,
+    backgroundColor: "#ffffff",
+    borderRadius: 8,
+    padding: 5,
+  },
+  qr: { width: 64, height: 64 },
+  payText: { flexGrow: 1, flexShrink: 1, flexBasis: 0, color: NAVY },
+  payTitle: { fontWeight: 700, fontSize: 10.5, marginBottom: 3 },
+  payBody: {
+    fontSize: 8.5,
+    lineHeight: 1.35,
+    color: "#2f4a63",
+    marginBottom: 3,
+  },
+  payLink: { color: NAVY, textDecoration: "underline" },
+  payMeta: { fontSize: 7.5, color: NAVY_SOFT },
+  totals: { width: 150, flexShrink: 0, flexGrow: 0 },
+  totalLine: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: LINE,
+    fontSize: 9,
+    color: NAVY,
+  },
+  totalLineLast: { borderBottomWidth: 0, paddingBottom: 7 },
+  dueBox: {
+    backgroundColor: NAVY,
+    borderRadius: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+  },
+  dueLabel: { fontSize: 8.5, color: MINT },
+  dueAmount: { fontWeight: 700, color: "#ffffff", lineHeight: 1.15 },
+  dueDate: { fontSize: 7.5, color: "#cfe9d8", marginTop: 2 },
+  vatNote: { fontSize: 7.5, color: NAVY_SOFT, marginTop: 5 },
   small: { fontSize: 8, textAlign: "center", marginTop: 10 },
   footer: {
     marginTop: 10,
@@ -199,6 +247,8 @@ function Logo({ src }: { src: string }) {
 export function InvoiceDocument({ data }: { data: InvoiceData }) {
   const { sender, customer, totals } = data;
   const vatLabel = VAT_LABELS[data.vat];
+  // Lange bedragen (bv. € 12.344,85) krijgen een kleiner lettertype zodat ze in het blok passen.
+  const dueAmountSize = formatEuro(totals.total).length > 10 ? 16 : 20;
 
   return (
     <Document
@@ -265,53 +315,46 @@ export function InvoiceDocument({ data }: { data: InvoiceData }) {
         ))}
 
         <View wrap={false}>
-          <View style={s.totalRow}>
-            <Text style={s.totalLabel}>Subtotaal</Text>
-            <Text style={[s.cell, s.cPrice, s.row]}>
-              {formatEuro(totals.subtotal)}
-            </Text>
-          </View>
-          <View style={s.totalRow}>
-            <Text style={[s.totalLabel, { fontSize: 8.5 }]}>{vatLabel}</Text>
-            <Text style={[s.cell, s.cPrice, s.row]}>
-              {formatEuro(totals.vatAmount)}
-            </Text>
-          </View>
-          <View style={s.totalRow}>
-            <Text style={[s.totalLabel, { fontWeight: 700 }]}>TE BETALEN</Text>
-            <Text style={[s.cell, s.cPrice, s.row, { fontWeight: 700 }]}>
-              {formatEuro(totals.total)}
-            </Text>
-          </View>
-          {data.vat === "verlegd" ? (
-            <Text style={{ fontSize: 8, marginTop: 6, textAlign: "right" }}>
-              BTW verlegd naar de afnemer.
-            </Text>
-          ) : null}
-        </View>
+          <View style={s.bottomRow}>
+            <View style={s.payCard}>
+              <View style={s.qrBox}>
+                <Image src={data.qrDataUrl} style={s.qr} />
+              </View>
+              <View style={s.payText}>
+                <Text style={s.payTitle}>Betaal direct met je bankapp</Text>
+                <Text style={s.payBody}>
+                  Scan de QR-code. Bedrag, IBAN en kenmerk staan al ingevuld.
+                </Text>
+                <Text style={s.payBody}>
+                  Of ga naar{" "}
+                  <Link src={data.paymentUrl} style={s.payLink}>
+                    {data.paymentUrlLabel}
+                  </Link>
+                </Text>
+                <Text style={s.payMeta}>{formatIban(sender.iban)}</Text>
+                <Text style={s.payMeta}>Kenmerk {data.number}</Text>
+              </View>
+            </View>
 
-        <View wrap={false}>
-          <View style={s.rule} />
-
-          <View style={s.payBox}>
-            <Image src={data.qrDataUrl} style={s.qr} />
-            <View style={s.payText}>
-              <Text style={s.payTitle}>Betaal direct met je bankapp</Text>
-              <Text>
-                Scan de QR-code. Bedrag, IBAN en kenmerk staan al ingevuld.
-              </Text>
-              <Text style={{ marginTop: 3 }}>
-                Of open de betaalpagina:{" "}
-                <Link
-                  src={data.paymentUrl}
-                  style={{ color: NAVY, textDecoration: "underline" }}
-                >
-                  {data.paymentUrlLabel}
-                </Link>
-              </Text>
-              <Text style={{ marginTop: 3 }}>
-                Uiterlijk betalen op {data.dueDate}
-              </Text>
+            <View style={s.totals}>
+              <View style={s.totalLine}>
+                <Text>Subtotaal</Text>
+                <Text>{formatEuro(totals.subtotal)}</Text>
+              </View>
+              <View style={[s.totalLine, s.totalLineLast]}>
+                <Text>{vatLabel}</Text>
+                <Text>{formatEuro(totals.vatAmount)}</Text>
+              </View>
+              <View style={s.dueBox}>
+                <Text style={s.dueLabel}>Te betalen</Text>
+                <Text style={[s.dueAmount, { fontSize: dueAmountSize }]}>
+                  {formatEuro(totals.total)}
+                </Text>
+                <Text style={s.dueDate}>Uiterlijk {data.dueDate}</Text>
+              </View>
+              {data.vat === "verlegd" ? (
+                <Text style={s.vatNote}>BTW verlegd naar de afnemer.</Text>
+              ) : null}
             </View>
           </View>
 
