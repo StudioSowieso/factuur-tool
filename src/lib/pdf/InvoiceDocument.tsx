@@ -147,6 +147,7 @@ const s = StyleSheet.create({
     marginTop: 10,
     fontSize: 8,
     flexDirection: "row",
+    justifyContent: "center",
     gap: 16,
     alignItems: "baseline",
   },
