@@ -5,7 +5,6 @@ import {
   Line,
   Link,
   Page,
-  Path,
   Polyline,
   Rect,
   StyleSheet,
@@ -48,6 +47,7 @@ export type InvoiceData = {
   lines: { date: string; description: string; cents: number }[];
   totals: { subtotal: number; vatAmount: number; total: number };
   qrDataUrl: string;
+  logoSrc: string;
   paymentUrl: string;
   paymentUrlLabel: string;
 };
@@ -189,43 +189,10 @@ function Background() {
   );
 }
 
-/** Logo: vierkant met de naam in het midden, open aan de zijkanten. */
-function Logo() {
-  return (
-    <View
-      style={{
-        width: 62,
-        height: 62,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Svg
-        width={62}
-        height={62}
-        viewBox="0 0 62 62"
-        style={{ position: "absolute" }}
-      >
-        <Path d="M1 22 V1 H61 V22" stroke={INK} strokeWidth={1.2} fill="none" />
-        <Path
-          d="M1 40 V61 H61 V40"
-          stroke={INK}
-          strokeWidth={1.2}
-          fill="none"
-        />
-      </Svg>
-      <Text
-        style={{
-          fontSize: 8,
-          fontWeight: 600,
-          letterSpacing: 3.4,
-          marginLeft: 3,
-        }}
-      >
-        sowieso
-      </Text>
-    </View>
-  );
+/** Het originele logo (PNG met transparantie, uit de voorbeeldfactuur). */
+function Logo({ src }: { src: string }) {
+  // 980 x 759 px
+  return <Image src={src} style={{ width: 64, height: 49.6 }} />;
 }
 
 export function InvoiceDocument({ data }: { data: InvoiceData }) {
@@ -244,7 +211,7 @@ export function InvoiceDocument({ data }: { data: InvoiceData }) {
 
         <View style={s.header}>
           <Text style={s.title}>factuur.</Text>
-          <Logo />
+          <Logo src={data.logoSrc} />
         </View>
 
         <View style={s.metaRow}>

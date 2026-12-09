@@ -77,6 +77,7 @@ export async function toInvoiceData(
     lines,
     totals,
     qrDataUrl,
+    logoSrc: `${origin}/logo-sowieso.png`,
     paymentUrl,
     paymentUrlLabel: `${origin.replace(/^https?:\/\//, "")}/betaal`,
   };
