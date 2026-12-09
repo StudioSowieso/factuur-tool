@@ -49,10 +49,10 @@ export type InvoiceData = {
   vat: VatRate;
   lines: { date: string; description: string; cents: number }[];
   totals: { subtotal: number; vatAmount: number; total: number };
-  qrDataUrl: string;
+  qrDataUrl?: string;
   logoSrc: string;
-  paymentUrl: string;
-  paymentUrlLabel: string;
+  paymentLink?: string;
+  paymentLinkLabel?: string;
 };
 
 let fontsRegistered = false;
@@ -325,20 +325,34 @@ export function InvoiceDocument({ data }: { data: InvoiceData }) {
         <View wrap={false}>
           <View style={s.bottomRow}>
             <View style={s.payCard}>
-              <View style={s.qrBox}>
-                <Image src={data.qrDataUrl} style={s.qr} />
-              </View>
+              {data.qrDataUrl ? (
+                <View style={s.qrBox}>
+                  <Image src={data.qrDataUrl} style={s.qr} />
+                </View>
+              ) : null}
               <View style={s.payText}>
-                <Text style={s.payTitle}>Betaal direct met je bankapp</Text>
-                <Text style={s.payBody}>
-                  Scan de QR-code. Bedrag, IBAN en kenmerk staan al ingevuld.
+                <Text style={s.payTitle}>
+                  {data.paymentLink ? "Betaal direct met iDEAL" : "Betalen"}
                 </Text>
-                <Text style={s.payBody}>
-                  Of ga naar{" "}
-                  <Link src={data.paymentUrl} style={s.payLink}>
-                    {data.paymentUrlLabel}
-                  </Link>
-                </Text>
+                {data.paymentLink ? (
+                  <>
+                    <Text style={s.payBody}>
+                      Scan de QR-code met je bankapp. Het bedrag staat al
+                      ingevuld.
+                    </Text>
+                    <Text style={s.payBody}>
+                      Of ga naar{" "}
+                      <Link src={data.paymentLink} style={s.payLink}>
+                        {data.paymentLinkLabel}
+                      </Link>
+                    </Text>
+                  </>
+                ) : (
+                  <Text style={s.payBody}>
+                    Maak het bedrag over naar onderstaand IBAN onder vermelding
+                    van het kenmerk.
+                  </Text>
+                )}
                 <Text style={s.payMeta}>{formatIban(sender.iban)}</Text>
                 <Text style={s.payMeta}>Kenmerk {data.number}</Text>
               </View>

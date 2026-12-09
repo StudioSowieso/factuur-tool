@@ -1,10 +1,8 @@
 import { type DocumentProps, pdf } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import { createElement, type ReactElement } from "react";
-import { buildEpcPayload } from "../epc";
 import { normalizeIban } from "../iban";
 import { calcTotals, parseEuro } from "../money";
-import { buildPaymentUrl } from "../payment-link";
 import type { InvoiceValues } from "../schema";
 import {
   type InvoiceData,
@@ -24,6 +22,12 @@ export function addDays(iso: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** https://pay.example.nl/abc/def -> pay.example.nl/abc/def (max ~30 tekens) */
+export function shortLink(url: string): string {
+  const bare = url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+  return bare.length > 30 ? `${bare.slice(0, 29)}…` : bare;
+}
+
 export async function toInvoiceData(
   values: InvoiceValues,
   origin: string,
@@ -39,31 +43,19 @@ export async function toInvoiceData(
   );
   const termDays = Number(values.invoice.termDays);
   const dueIso = addDays(values.invoice.date, termDays);
-  const reference = `Factuur ${values.invoice.number}`;
   const iban = normalizeIban(values.sender.iban);
 
-  const epc = buildEpcPayload({
-    name: values.sender.name,
-    iban,
-    cents: totals.total,
-    reference,
-  });
-  const qrDataUrl = await QRCode.toDataURL(epc, {
-    errorCorrectionLevel: "M",
-    margin: 0,
-    width: 400,
-    color: { dark: "#000000", light: "#ffffff" },
-  });
-
-  const paymentUrl = buildPaymentUrl(origin, {
-    v: 1,
-    n: values.sender.name,
-    i: iban,
-    a: totals.total,
-    r: reference,
-    f: values.invoice.number,
-    d: dueIso,
-  });
+  // Alleen met een betaallink (iDEAL/Rabo-betaalverzoek) krijgt de factuur een QR.
+  // De algemene SEPA-QR wordt door de Rabo-app niet geaccepteerd.
+  const paymentLink = values.invoice.paymentLink.trim();
+  const qrDataUrl = paymentLink
+    ? await QRCode.toDataURL(paymentLink, {
+        errorCorrectionLevel: "M",
+        margin: 0,
+        width: 400,
+        color: { dark: "#000000", light: "#ffffff" },
+      })
+    : undefined;
 
   return {
     sender: { ...values.sender, iban },
@@ -78,8 +70,8 @@ export async function toInvoiceData(
     totals,
     qrDataUrl,
     logoSrc: `${origin}/logo-sowieso.png`,
-    paymentUrl,
-    paymentUrlLabel: `${origin.replace(/^https?:\/\//, "")}/betaal`,
+    paymentLink: paymentLink || undefined,
+    paymentLinkLabel: paymentLink ? shortLink(paymentLink) : undefined,
   };
 }
 

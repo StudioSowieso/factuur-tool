@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Copy,
   Download,
   ExternalLink,
   FolderOpen,
@@ -129,24 +128,6 @@ export function InvoiceApp() {
     }
   });
 
-  const copyLink = handleSubmit(async (data) => {
-    setNotice(null);
-    try {
-      const { toInvoiceData } = await loadPdfModule();
-      const { paymentUrl } = await toInvoiceData(data, window.location.origin);
-      await navigator.clipboard.writeText(paymentUrl);
-      setNotice({
-        kind: "ok",
-        text: "Betaallink gekopieerd. Plak hem in een mail of app.",
-      });
-    } catch {
-      setNotice({
-        kind: "error",
-        text: "Kopiëren is niet gelukt. Geef de site toegang tot het klembord en probeer opnieuw.",
-      });
-    }
-  });
-
   function saveDraft() {
     const blob = new Blob([JSON.stringify(form.getValues(), null, 2)], {
       type: "application/json",
@@ -167,7 +148,12 @@ export function InvoiceApp() {
     if (!file) return;
     try {
       const json = JSON.parse(await file.text());
-      const merged = { ...defaultValues(todayIso()), ...json };
+      const base = defaultValues(todayIso());
+      const merged = {
+        ...base,
+        ...json,
+        invoice: { ...base.invoice, ...json.invoice },
+      };
       reset(merged);
       setNotice({ kind: "ok", text: "Concept geopend." });
     } catch {
@@ -257,6 +243,13 @@ export function InvoiceApp() {
                 inputMode="numeric"
                 error={errors.invoice?.termDays?.message}
                 {...register("invoice.termDays")}
+              />
+              <Field
+                label="Betaallink iDEAL (optioneel)"
+                wrapperClassName="sm:col-span-2"
+                placeholder="https://… (betaalverzoek uit Rabo Smart Pay of de Rabo-app)"
+                error={errors.invoice?.paymentLink?.message}
+                {...register("invoice.paymentLink")}
               />
               <SelectField label="BTW" {...register("invoice.vat")}>
                 <option value="21">21%</option>
@@ -405,14 +398,6 @@ export function InvoiceApp() {
               >
                 <Download size={18} aria-hidden="true" />
                 {isSubmitting ? "PDF maken…" : "Download PDF"}
-              </button>
-              <button
-                type="button"
-                onClick={copyLink}
-                className={buttonStyles.secondary}
-              >
-                <Copy size={18} aria-hidden="true" />
-                Kopieer betaallink
               </button>
             </div>
             <div className="flex flex-wrap gap-x-2">

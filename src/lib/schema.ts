@@ -36,6 +36,13 @@ export const invoiceSchema = z.object({
       .trim()
       .regex(/^\d{1,3}$/, "Vul een aantal dagen in, bv. 30"),
     vat: z.enum(["21", "9", "0", "verlegd"]),
+    paymentLink: z
+      .string()
+      .trim()
+      .refine(
+        (v) => v === "" || /^https:\/\/[^\s/]+\.[^\s]+$/i.test(v),
+        "Plak de volledige betaallink, beginnend met https://",
+      ),
   }),
   lines: z
     .array(
@@ -76,6 +83,7 @@ export function defaultValues(today = ""): InvoiceValues {
       project: "",
       termDays: "30",
       vat: "21",
+      paymentLink: "",
     },
     lines: [{ date: today, description: "", amount: "" }],
   };
