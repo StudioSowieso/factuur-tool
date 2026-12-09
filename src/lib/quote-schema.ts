@@ -30,6 +30,7 @@ export const quoteSchema = z.object({
     intro: z.string(),
     footnote: z.string(),
     closing: z.string(),
+    signature: z.boolean(),
   }),
   lines: z
     .array(
@@ -72,6 +73,7 @@ export function defaultQuoteValues(today = ""): QuoteValues {
       intro: "",
       footnote: QUOTE_FOOTNOTE,
       closing: QUOTE_CLOSING_TOTAL,
+      signature: true,
     },
     lines: [{ description: "", detail: "", amount: "" }],
   };

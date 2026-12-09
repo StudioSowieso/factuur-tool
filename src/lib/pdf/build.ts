@@ -116,6 +116,9 @@ export function toQuoteData(values: QuoteValues, origin: string): QuoteData {
     lines,
     totalCents: lines.reduce((sum, l) => sum + l.cents, 0),
     logoSrc: `${origin}/logo-sowieso.png`,
+    signatureSrc: values.quote.signature
+      ? `${origin}/handtekening-sowieso.png`
+      : undefined,
   };
 }
 

@@ -355,6 +355,15 @@ export function QuoteApp() {
                 className="min-h-28"
                 {...register("quote.closing")}
               />
+              <label className="flex min-h-11 items-center gap-3 text-base">
+                <input
+                  type="checkbox"
+                  className="size-5 accent-navy"
+                  {...register("quote.signature")}
+                />
+                Handtekening van {values.sender?.name || "jouw bedrijf"}{" "}
+                automatisch plaatsen
+              </label>
             </div>
           </Section>
 

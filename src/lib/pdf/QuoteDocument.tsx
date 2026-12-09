@@ -1,4 +1,11 @@
-import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import {
+  Document,
+  Image,
+  Page,
+  StyleSheet,
+  Text,
+  View,
+} from "@react-pdf/renderer";
 import { formatEuro } from "../money";
 import {
   Background,
@@ -28,6 +35,7 @@ export type QuoteData = {
   lines: { description: string; detail: string; cents: number }[];
   totalCents: number;
   logoSrc: string;
+  signatureSrc?: string;
 };
 
 const q = StyleSheet.create({
@@ -54,6 +62,9 @@ const q = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 10,
   },
+  signRow: { flexDirection: "row", alignItems: "flex-end", height: 40 },
+  signLabel: { fontSize: 9, marginBottom: 2 },
+  signature: { width: 36, height: 44, marginLeft: 8, marginBottom: -4 },
   signLine: { fontSize: 9, marginBottom: 20 },
 });
 
@@ -156,9 +167,14 @@ export function QuoteDocument({ data }: { data: QuoteData }) {
             </View>
             <View style={{ width: "50%" }}>
               <Text style={q.signLine}>Datum: {data.date}</Text>
-              <Text style={[q.signLine, { color: MINT_TEXT }]}>
-                {sender.name}:
-              </Text>
+              <View style={q.signRow}>
+                <Text style={[q.signLabel, { color: MINT_TEXT }]}>
+                  {sender.name}:
+                </Text>
+                {data.signatureSrc ? (
+                  <Image src={data.signatureSrc} style={q.signature} />
+                ) : null}
+              </View>
             </View>
           </View>
         </View>
